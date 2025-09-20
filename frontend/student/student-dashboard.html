@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Dashboard — Rural Digital Education</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../student/dashboard.css"/>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <i class="fas fa-graduation-cap"></i>
+        <h1>Rural Digital Education</h1>
+      </div>
+      <button class="btn btn-primary" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="welcome-section">
+      <h2>Welcome, Student!</h2>
+      <p>Select your Class to continue your learning journey</p>
+    </div>
+
+    <div class="class-grid">
+      <div class="class-card" data-class="7">
+        <div class="class-icon">
+          <i class="fas fa-book"></i>
+        </div>
+        <div class="class-number">Class 7</div>
+        <div class="class-desc">Mathematics, Science, Social Studies</div>
+      </div>
+      <div class="class-card" data-class="8">
+        <div class="class-icon">
+          <i class="fas fa-calculator"></i>
+        </div>
+        <div class="class-number">Class 8</div>
+        <div class="class-desc">Advanced concepts in all subjects</div>
+      </div>
+      <div class="class-card" data-class="9">
+        <div class="class-icon">
+          <i class="fas fa-flask"></i>
+        </div>
+        <div class="class-number">Class 9</div>
+        <div class="class-desc">Foundation for board examinations</div>
+      </div>
+      <div class="class-card" data-class="10">
+        <div class="class-icon">
+          <i class="fas fa-graduation-cap"></i>
+        </div>
+        <div class="class-number">Class 10</div>
+        <div class="class-desc">Board exam preparation</div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    
+    document.querySelectorAll(".class-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const classNumber = card.dataset.class;
+        window.location.href = `class-${classNumber}.html`;
+      });
+    });
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCoFB1Hzg9_0ehfEuRFm3a3oSdAsvrStkw",
+      authDomain: "sih-project-92de3.firebaseapp.com",
+      projectId: "sih-project-92de3",
+      appId: "1:508353225334:web:f8296681c7070056c97557",
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "../../landing/landing.html"; // redirect to login page
+      } catch (err) {
+        alert("Logout failed: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

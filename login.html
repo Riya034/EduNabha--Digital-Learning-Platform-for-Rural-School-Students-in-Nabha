@@ -95,9 +95,9 @@
         alert("Registered as " + role);
 
         if (role === "teacher") {
-          window.location.href = "teacher/teacher-dashboard.html";
+          window.location.href = "frontend/teacher/teacher-dashboard.html";
         } else {
-          window.location.href = "student/student-dashboard.html";
+          window.location.href = "frontend/student/student-dashboard.html";
         }
       } catch (err) {
         alert(err.message);
@@ -124,9 +124,9 @@
         if (!role) return;
 
         if (role === "teacher") {
-          window.location.href = "teacher/teacher-dashboard.html";
+          window.location.href = "frontend/teacher/teacher-dashboard.html";
         } else {
-          window.location.href = "student/student-dashboard.html";
+          window.location.href = "frontend/student/student-dashboard.html";
         }
       }
     });

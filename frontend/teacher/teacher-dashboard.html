@@ -14,7 +14,7 @@
   <!-- Sidebar -->
   <aside class="sidebar">
     <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Dashboard</h2>
-    <a href="../frontend/create-notes.html"><i class="fas fa-book"></i> Courses</a>
+    <a href="../teacher/create-notes.html"><i class="fas fa-book"></i> Courses</a>
     <a href="./create-quiz/quiz.html"><i class="fas fa-question-circle"></i>Create Quizzes</a>
     <a href="student-login.html"><i class="fas fa-user-graduate"></i> Students</a>
     <a id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
@@ -101,7 +101,7 @@
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       try {
         await signOut(auth);
-        window.location.href = "../landing/landing.html"; // redirect to login page
+        window.location.href = "../../landing/landing.html";
       } catch (err) {
         alert("Logout failed: " + err.message);
       }
