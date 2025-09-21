@@ -91,6 +91,7 @@
 
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, password);
+        localStorage.setItem("userEmail", email);
         saveRole(cred.user.uid, role);
         alert("Registered as " + role);
 
@@ -112,6 +113,7 @@
 
       try {
         await signInWithEmailAndPassword(auth, email, password);
+        localStorage.setItem("userEmail", email);
       } catch (err) {
         alert("Login failed: " + err.message);
       }
