@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard</title>
+<style>
+body { font-family: Nunito, sans-serif; padding: 20px; background: #f5f7f5; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+th { background: #4a8f3c; color: #fff; }
+tr:nth-child(even) { background: #f2f2f2; }
+pre { white-space: pre-wrap; word-wrap: break-word; }
+</style>
+</head>
+<body>
+<h1>All Quiz Submissions</h1>
+<table id="resultsTable">
+<thead>
+<tr>
+<th>Student Email</th>
+<th>Quiz ID</th>
+<th>Score</th>
+<th>Submitted At</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js";
+const SUPABASE_URL = "https://guesdqvwmybdhgejukdr.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1ZXNkcXZ3bXliZGhnZWp1a2RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc4NTcxMDgsImV4cCI6MjA3MzQzMzEwOH0.FAG_-CBaom4LC7mKoanzFO-pi7ZZhOJE8quHO-xEsC4";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function loadProgress() {
+  const { data, error } = await supabase
+    .from('progress')
+    .select('*')
+    .order('updated_at', { ascending: false });
+
+  if (error) return console.error(error);
+
+  const tbody = document.querySelector("#resultsTable tbody");
+  tbody.innerHTML = "";
+
+  data.forEach(row => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${row.student}</td>
+      <td>${row.quiz_id}</td>
+      <td>${row.score}</td>
+      <td>${new Date(row.updated_at).toLocaleString()}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+loadProgress();
+</script>
+</body>
+</html>
