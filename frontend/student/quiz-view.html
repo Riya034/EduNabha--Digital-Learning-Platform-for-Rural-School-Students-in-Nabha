@@ -85,49 +85,64 @@
       if (str == null) return "";
       return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'", "&#39;");
     }
+    window.checkAnswers = async function() {
+  if (!quizData.length) return;
 
-    window.checkAnswers = function() {
-      if (!quizData.length) return;
-      let score = 0;
+  // Get student email from localStorage
+  const studentEmail = localStorage.getItem("userEmail") || "unknown@student.com";
 
-      document.querySelectorAll(".question").forEach((qDiv, i) => {
-        const qObj = quizData[i];
-        const correctAnswer = String(qObj.correctAnswer); // always string
+  let score = 0;
+  const answers = [];
 
-        qDiv.querySelectorAll("label").forEach(label => {
-          label.classList.remove("correct", "wrong");
-          const input = label.querySelector("input");
-          if (!input) return;
-          const val = String(input.value);
-          if (val === correctAnswer) {
-            label.dataset.correct = "true"; // mark which label is correct
-          } else {
-            label.dataset.correct = "false";
-          }
-        });
+  document.querySelectorAll(".question").forEach((qDiv, i) => {
+    const qObj = quizData[i];
+    const correctAnswer = String(qObj.correctAnswer);
 
-        const selected = qDiv.querySelector(`input[type="radio"]:checked`);
-        if (selected) {
-          const selLabel = selected.parentElement;
-          if (selected.value === correctAnswer) {
-            selLabel.classList.add("correct");
-            score++;
-          } else {
-            selLabel.classList.add("wrong");
-            // also highlight the correct option
-            const correctLabel = Array.from(qDiv.querySelectorAll("label")).find(l => l.dataset.correct === "true");
-            if (correctLabel) correctLabel.classList.add("correct");
-          }
-        } else {
-          // no selection, highlight correct
-          const correctLabel = Array.from(qDiv.querySelectorAll("label")).find(l => l.dataset.correct === "true");
-          if (correctLabel) correctLabel.classList.add("correct");
-        }
-      });
+    qDiv.querySelectorAll("label").forEach(label => {
+      label.classList.remove("correct", "wrong");
+      const input = label.querySelector("input");
+      if (!input) return;
+      const val = String(input.value);
+      label.dataset.correct = val === correctAnswer ? "true" : "false";
+    });
 
-      document.getElementById("result").textContent = `Your Score: ${score}/${quizData.length}`;
-      document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "center" });
-    };
+    const selected = qDiv.querySelector(`input[type="radio"]:checked`);
+    if (selected) {
+      const selLabel = selected.parentElement;
+      if (selected.value === correctAnswer) {
+        selLabel.classList.add("correct");
+        score++;
+      } else {
+        selLabel.classList.add("wrong");
+        const correctLabel = Array.from(qDiv.querySelectorAll("label"))
+          .find(l => l.dataset.correct === "true");
+        if (correctLabel) correctLabel.classList.add("correct");
+      }
+      answers.push({ question: qObj.question, selectedAnswer: selected.value, correctAnswer });
+    } else {
+      const correctLabel = Array.from(qDiv.querySelectorAll("label"))
+        .find(l => l.dataset.correct === "true");
+      if (correctLabel) correctLabel.classList.add("correct");
+      answers.push({ question: qObj.question, selectedAnswer: null, correctAnswer });
+    }
+  });
+
+  document.getElementById("result").textContent = `Your Score: ${score}/${quizData.length}`;
+  document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "center" });
+
+  // Save to Supabase
+  const { data, error } = await supabase
+    .from('progress')
+    .upsert([{
+      student: studentEmail,
+      quiz_id: quizId,
+      answers,
+      score
+    }], { onConflict: ['student', 'quiz_id'] });
+
+  if (error) console.error("Error saving progress:", error);
+  else console.log("Progress saved:", data);
+};
 
     loadQuiz();
   </script>
