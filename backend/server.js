@@ -88,7 +88,7 @@ app.post("/quizzes", async (req, res) => {
     .eq("subject", subject)
     .eq("week", week)
     .eq("class", className)  
-    .single();
+    .maybeSingle();
 
   if (lessonError || !lesson) {
     console.error("Lesson lookup failed:", lessonError, "Lesson:", lesson);
