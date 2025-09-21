@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Class 10 — Subjects</title>
+  <style>
+    body {
+      font-family: system-ui, Arial;
+      background: #f5f7f5;
+      margin: 0;
+      color: #112;
+    }
+    header {
+      background: #4a8f3c;
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wrap {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+    .welcome-section {
+      background: linear-gradient(135deg, #4a8f3c, #5ba049);
+      color: white;
+      padding: 40px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .subject-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+    .subject-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .subject-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #4a8f3c;
+    }
+    .action-btn {
+      display: inline-block;
+      margin: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #4a8f3c;
+      color: #fff;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.3s ease;
+    }
+    .action-btn:hover {
+      background: #3a6c2d;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>Class 10 — Subjects</div>
+    <a href="./student-dashboard.html" style="color:#fff; text-decoration:underline;">Back</a>
+  </header>
+
+  <main class="wrap">
+    <div class="welcome-section">
+      <h2>Class 10</h2>
+      <p>Select a subject to continue</p>
+    </div>
+
+    <div id="subjects" class="subject-grid">
+    </div>
+  </main>
+
+  <script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js";
+
+  const SUPABASE_URL = "https://guesdqvwmybdhgejukdr.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1ZXNkcXZ3bXliZGhnZWp1a2RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc4NTcxMDgsImV4cCI6MjA3MzQzMzEwOH0.FAG_-CBaom4LC7mKoanzFO-pi7ZZhOJE8quHO-xEsC4";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // get class from query params
+  const params = new URLSearchParams(window.location.search);
+  const className = params.get("class");
+
+  // update header + welcome section
+  document.querySelector("header div").innerText = `Class ${className} — Subjects`;
+  document.title = `Class ${className} — Subjects`;
+  document.querySelector(".welcome-section h2").innerText = `Class ${className}`;
+
+  async function loadSubjects() {
+    const { data, error } = await supabase
+      .from("courses")
+      .select("*")
+      .eq("class", className);
+
+    if (error) {
+      console.error("Error fetching subjects:", error);
+      return;
+    }
+
+    const container = document.getElementById("subjects");
+    container.innerHTML = "";
+
+    data.forEach(course => {
+      const card = document.createElement("div");
+      card.className = "subject-card";
+      card.innerHTML = `
+        <div class="subject-title">${course.name}</div>
+        <a href="notes.html?class=${course.class}&subject=${course.name}" class="action-btn">View Notes</a>
+        <a href="quiz.html?class=${course.class}&subject=${course.name}" class="action-btn">Attempt Quiz</a>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  loadSubjects();
+</script>
+
+</body>
+</html>
