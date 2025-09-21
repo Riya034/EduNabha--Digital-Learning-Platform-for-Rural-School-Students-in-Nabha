@@ -8,7 +8,6 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Roboto+Slab:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./teacher.css"/>
-  
 </head>
 <body>
   <!-- Sidebar -->
@@ -16,7 +15,7 @@
     <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Dashboard</h2>
     <a href="../teacher/create-notes.html"><i class="fas fa-book"></i> Courses</a>
     <a href="./create-quiz/quiz.html"><i class="fas fa-question-circle"></i>Create Quizzes</a>
-    <a href="student-login.html"><i class="fas fa-user-graduate"></i> Students</a>
+    <a href="./student.html"><i class="fas fa-user-graduate"></i> Students</a>
     <a id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
   </aside>
 
@@ -30,71 +29,65 @@
     <!-- Stats -->
     <div class="stats-grid">
       <div class="stat-card">
-        <h3>12</h3>
-        <p>Total Courses</p>
+        <h3 id="totalCourses">0</h3>
+        <p>Total Notes</p>
       </div>
       <div class="stat-card">
         <h3>230</h3>
         <p>Active Students</p>
       </div>
       <div class="stat-card">
-        <h3>8</h3>
+        <h3 id="totalQuizzes">0</h3>
         <p>Quizzes Created</p>
       </div>
     </div>
 
-    <!-- Courses Table -->
-    <h2 style="margin-bottom:10px;">Manage Courses</h2>
-    <table>
-      <tr>
-        <th>Course Name</th>
-        <th>Category</th>
-        <th>Actions</th>
-      </tr>
-      <tr>
-        <td>Mathematics Basics</td>
-        <td>Math</td>
-        <td>
-          <a href="#">Edit</a>
-          <a href="#">Delete</a>
-        </td>
-      </tr>
-      <tr>
-        <td>Introduction to Science</td>
-        <td>Science</td>
-        <td>
-          <a href="#">Edit</a>
-          <a href="#">Delete</a>
-        </td>
-      </tr>
+    <!-- Lessons Table -->
+    <h2 style="margin-bottom:10px;">Manage Notes</h2>
+    <table id="lessonsTable">
+      <thead>
+        <tr>
+          <th>Note Title</th>
+          <th>Subject</th>
+          <th>Class</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Filled dynamically -->
+      </tbody>
     </table>
 
     <!-- Add New Course -->
     <div class="form-box">
       <h2>Add New Course</h2>
-      <form>
+      <form id="addCourseForm">
         <label>Course Name</label>
-        <input type="text" placeholder="Enter course name" required>
+        <input type="text" id="courseName" placeholder="Enter course name" required>
+        
         <label>Description</label>
-        <textarea rows="3" placeholder="Enter course description"></textarea>
-        <label>Category</label>
-        <input type="text" placeholder="Enter category">
+        <textarea rows="3" id="courseDesc" placeholder="Enter course description"></textarea>
+        
+        <label>Class</label>
+        <input type="text" id="courseClass" placeholder="Enter class (e.g. 7, 8)" required>
+        
         <button type="submit">Add Course</button>
       </form>
     </div>
   </main>
 
   <script type="module">
-     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm";
 
+    // --- Firebase Auth ---
     const firebaseConfig = {
       apiKey: "AIzaSyCoFB1Hzg9_0ehfEuRFm3a3oSdAsvrStkw",
       authDomain: "sih-project-92de3.firebaseapp.com",
       projectId: "sih-project-92de3",
       appId: "1:508353225334:web:f8296681c7070056c97557",
     };
-
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
 
@@ -106,6 +99,73 @@
         alert("Logout failed: " + err.message);
       }
     });
+
+    const SUPABASE_URL = "https://guesdqvwmybdhgejukdr.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1ZXNkcXZ3bXliZGhnZWp1a2RyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTc4NTcxMDgsImV4cCI6MjA3MzQzMzEwOH0.FAG_-CBaom4LC7mKoanzFO-pi7ZZhOJE8quHO-xEsC4";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // --- Load Stats & Lessons ---
+    async function loadDashboard() {
+      const { data: lessons, error: lessonsErr } = await supabase
+        .from("lessons")
+        .select("*");
+      if (lessonsErr) {
+        console.error("Error fetching lessons:", lessonsErr);
+        return;
+      }
+
+      const { data: quizzes, error: quizErr } = await supabase
+        .from("quizzes")
+        .select("*");
+      if (quizErr) {
+        console.error("Error fetching quizzes:", quizErr);
+        return;
+      }
+
+      // Update stats
+      document.getElementById("totalCourses").innerText = lessons.length;
+      document.getElementById("totalQuizzes").innerText = quizzes.length;
+
+      // Update lessons table
+      const tbody = document.querySelector("#lessonsTable tbody");
+      tbody.innerHTML = "";
+      lessons.forEach(lesson => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${lesson.title || "Untitled"}</td>
+          <td>${lesson.subject || "-"}</td>
+          <td>${lesson.class}</td>
+          <td>
+            <a href="#">Rename</a>
+            <a href="#">Delete</a>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    // --- Add Course Form ---
+    document.getElementById("addCourseForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("courseName").value.trim();
+      const description = document.getElementById("courseDesc").value.trim();
+      const className = document.getElementById("courseClass").value.trim();
+
+      const { error } = await supabase.from("courses").insert([
+        { name, description, class: className }
+      ]);
+
+      if (error) {
+        alert("Error adding course: " + error.message);
+      } else {
+        alert("Course added successfully!");
+        e.target.reset();
+      }
+    });
+
+    // Init
+    loadDashboard();
+    document.getElementById("date").innerText = new Date().toDateString();
   </script>
 </body>
 </html>
